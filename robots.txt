@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /rabbit-hole.html
+
+Sitemap: https://silthexer.vercel.app/sitemap.xml
