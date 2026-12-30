@@ -36,7 +36,7 @@
     var gifSrc = 'rabbit-with-clock.gif', tickSrc = 'clock-ticking-357979.mp3', alertSrc = 'hacker-alert.wav';
 
     function soundOn() {
-        try { return localStorage.getItem('sh_sound') !== '0'; } catch (e) { return true; }
+        try { return localStorage.getItem('silt-sound') !== 'off'; } catch (e) { return true; }
     }
 
     function ensureAudio() {
@@ -95,9 +95,9 @@
                 '<div class="shg-gifwrap"><img src="' + gifSrc + '" alt="A rabbit holding a ticking clock" width="104"></div>' +
                 '<p class="shg-eyebrow" id="shg-type">Intrusion Detected</p>' +
                 '<h2 class="shg-title" id="shg-title">Nice try.</h2>' +
-                '<p class="shg-text">That input was flagged and <strong>blocked</strong> before it could touch anything. Your location has been sent to the <strong>Dark Society</strong>.</p>' +
+                '<p class="shg-text">The gate accepts a word puzzle. That input was <strong>blocked</strong>.</p>' +
                 '<div class="shg-payload-wrap"><span class="shg-label">Intercepted payload</span><code class="shg-payload"></code></div>' +
-                '<p class="shg-loc">Origin: <b>locating…</b></p>' +
+                '<p class="shg-loc"><b>Checked locally in your browser.</b></p>' +
                 '<button class="shg-btn" type="button">I understand</button>' +
             '</div>';
         document.body.appendChild(overlay);
@@ -105,22 +105,7 @@
         locEl = overlay.querySelector('.shg-loc b');
         overlay.querySelector('.shg-btn').addEventListener('click', close);
         overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
-    }
-
-    function setLocation() {
-        if (locCache) { if (locEl) locEl.textContent = locCache; return; }
-        if (locEl) locEl.textContent = 'locating…';
-        try {
-            fetch('https://checkip.me/json').then(function (r) { return r.json(); }).then(function (d) {
-                var parts = [];
-                if (d && d.city) parts.push(d.city);
-                if (d && (d.region_code || d.region) && !d.city) parts.push(d.region || d.region_code);
-                if (d && d.country) parts.push(d.country);
-                locCache = parts.join(', ') || 'unknown';
-                if (locEl) locEl.textContent = locCache;
-            }).catch(function () { locCache = 'unknown'; if (locEl) locEl.textContent = locCache; });
-        } catch (e) { locCache = 'unknown'; if (locEl) locEl.textContent = locCache; }
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); if (e.key === 'Tab' && open) { e.preventDefault(); overlay.querySelector('button').focus(); } });
     }
 
     function show(type, payload) {
@@ -131,7 +116,7 @@
         var txt = esc(payload);
         if (txt.length > 180) txt = txt.slice(0, 180) + '…';
         if (payloadEl) payloadEl.textContent = txt;
-        setLocation();
+
         open = true;
         lastAt = Date.now();
         prevFocus = document.activeElement;
